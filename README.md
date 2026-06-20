@@ -42,3 +42,4 @@ OBSIDIAN_VAULT="/path/to/vault" npm run deploy
 
 This dev copy was recovered from the active installed plugin package, version `0.5.0`.
 The first continued-development iteration is version `0.6.0`.
+The UI refresh iteration is version `0.7.0`.

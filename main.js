@@ -29,6 +29,8 @@ const DEFAULT_SETTINGS = {
   countdownsText: "",
 };
 
+const PLUGIN_VERSION = "0.7.0";
+
 function normalizeFolder(folder) {
   return String(folder || "").replace(/^\/+|\/+$/g, "");
 }
@@ -260,7 +262,9 @@ class LimingDashboardView extends ItemView {
 
   createPanel(title, className = "") {
     const panel = this.create("section", `liming-panel ${className}`.trim());
-    panel.appendChild(this.create("h2", "", title));
+    const header = this.create("div", "liming-panel-header");
+    header.appendChild(this.create("h2", "", title));
+    panel.appendChild(header);
     return panel;
   }
 
@@ -297,6 +301,19 @@ class LimingDashboardView extends ItemView {
       this.create("h1", "", greeting()),
       this.create("p", "", "你的笔记、项目和知识沉淀，都在这里汇合。"),
     );
+    const heroSignal = this.create("div", "liming-hero-signal");
+    [
+      ["今日修改", data.todayModifiedCount],
+      ["任务焦点", data.focusTaskCount],
+      ["待整理", data.inboxCount],
+    ].forEach(([label, value]) => {
+      const item = this.create("div", "liming-hero-signal-item");
+      item.append(
+        this.create("span", "", label),
+        this.create("strong", "", value),
+      );
+      heroSignal.appendChild(item);
+    });
     const actions = this.create("div", "liming-actions");
     [
       ["任务总览", this.plugin.settings.taskOverviewPath],
@@ -308,12 +325,14 @@ class LimingDashboardView extends ItemView {
     refresh.type = "button";
     refresh.addEventListener("click", () => this.render());
     actions.appendChild(refresh);
-    hero.append(copy, actions);
+    const heroAside = this.create("div", "liming-hero-aside");
+    heroAside.append(heroSignal, actions);
+    hero.append(copy, heroAside);
     root.appendChild(hero);
 
     const statGrid = this.create("section", "liming-stat-grid liming-animate");
-    data.stats.forEach(([label, value, eyebrow]) => {
-      const card = this.create("div", "liming-stat-card");
+    data.stats.forEach(([label, value, eyebrow], index) => {
+      const card = this.create("div", `liming-stat-card is-stat-${index + 1}`);
       card.append(
         this.create("span", "liming-stat-eyebrow", eyebrow),
         this.create("strong", "", value),
@@ -392,7 +411,7 @@ class LimingDashboardView extends ItemView {
     root.appendChild(tertiary);
 
     const footer = this.create("footer", "liming-footer");
-    footer.appendChild(this.create("span", "", "控制台入口"));
+    footer.appendChild(this.create("span", "", `LIMING Dashboard ${PLUGIN_VERSION}`));
     [
       ["笔记总览", this.plugin.settings.overviewPath],
       ["任务总览", this.plugin.settings.taskOverviewPath],
@@ -846,12 +865,15 @@ module.exports = class LimingDashboardPlugin extends Plugin {
       heatmap,
       focusTasks,
       focusTaskGroups: groupedTasks(focusTasks, today),
+      focusTaskCount: focusTasks.length,
       diaryOpenTaskCount,
       latestSummary: summaryFiles[0],
       countdowns: countdownRows(this.settings.countdownsText, today),
       activeProjects,
       wikiFiles,
       inboxFiles,
+      inboxCount: files.filter((file) => inFolder(file.path, this.settings.inboxFolder)).length,
+      todayModifiedCount: files.filter((file) => localDay(new Date(file.stat.mtime)) === today).length,
       randomReview: randomCandidates[Math.floor(Math.random() * randomCandidates.length)],
     };
   }

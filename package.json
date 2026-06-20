@@ -1,0 +1,12 @@
+{
+  "name": "liming-dashboard",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Native Obsidian dashboard plugin for the LIMING vault.",
+  "scripts": {
+    "check": "node --check main.js && node --check src/date.js && node --check src/paths.js && node --check src/tasks.js && node --check scripts/deploy.mjs && node --check scripts/diff-installed.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "diff:installed": "node scripts/diff-installed.mjs"
+  },
+  "devDependencies": {}
+}

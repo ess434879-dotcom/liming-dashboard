@@ -1,0 +1,9 @@
+{
+  "id": "liming-dashboard",
+  "name": "LIMING Dashboard",
+  "version": "0.6.0",
+  "minAppVersion": "1.5.0",
+  "description": "A native personal knowledge dashboard for the LIMING Obsidian vault.",
+  "author": "yangliming",
+  "isDesktopOnly": false
+}
